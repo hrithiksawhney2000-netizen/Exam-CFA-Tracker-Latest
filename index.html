@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>CFA Level 2 Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#0f1117;color:#e2e8f0;font-size:14px}
+.app{max-width:860px;margin:0 auto;padding:20px 16px}
+h1{font-size:20px;font-weight:600;margin-bottom:4px;color:#f1f5f9}
+.sub{font-size:12px;color:#64748b;margin-bottom:18px}
+.nav{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.nb{padding:7px 16px;border-radius:8px;border:1px solid #2d3748;background:#1a1f2e;color:#94a3b8;cursor:pointer;font-size:13px}
+.nb.on{background:#3b82f6;color:#fff;border-color:#3b82f6}
+.nb:hover:not(.on){background:#243044}
+.pg{display:none}.pg.on{display:block}
+.qcard{background:#1a1f2e;border-left:3px solid #3b82f6;border-radius:10px;padding:14px 18px;margin-bottom:18px;border:1px solid #2d3748;border-left:3px solid #3b82f6}
+.qt{font-style:italic;font-size:13px;color:#94a3b8;line-height:1.6}
+.qa{font-size:11px;color:#4b5563;margin-top:6px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+.sc{background:#1a1f2e;border-radius:8px;padding:12px 14px;border:1px solid #2d3748}
+.sl{font-size:11px;color:#64748b;margin-bottom:3px}
+.sv{font-size:22px;font-weight:600;color:#f1f5f9}
+.ss{font-size:10px;color:#4b5563;margin-top:2px}
+.today-box{background:#1e2a3a;border-radius:10px;padding:12px 16px;margin-bottom:16px;border:1px solid #1e40af}
+.tl{font-size:10px;color:#60a5fa;font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}
+.tt{font-size:13px;color:#93c5fd;font-weight:600}
+.ts{font-size:11px;color:#3b82f6;margin-top:3px}
+.frow{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.fb{padding:5px 12px;border-radius:20px;border:1px solid #2d3748;background:#1a1f2e;color:#64748b;cursor:pointer;font-size:12px}
+.fb.on{background:#3b82f6;color:#fff;border-color:#3b82f6}
+.tg{margin-bottom:10px;border:1px solid #2d3748;border-radius:10px;overflow:hidden}
+.tgh{padding:11px 14px;background:#1a1f2e;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.tgh:hover{background:#243044}
+.tghl{display:flex;align-items:center;gap:8px}
+.pbw{height:6px;background:#2d3748;border-radius:3px;overflow:hidden;width:90px}
+.pb{height:100%;background:#3b82f6;border-radius:3px}
+.ri{padding:11px 14px;border-top:1px solid #1e2433;display:flex;gap:10px;align-items:flex-start;background:#0f1117}
+.ck{width:20px;height:20px;border-radius:50%;border:1.5px solid #374151;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;margin-top:1px;color:transparent}
+.ck.on{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.rb{flex:1}
+.rn{font-size:13px;font-weight:500;margin-bottom:3px;color:#e2e8f0}
+.rm{font-size:11px;color:#64748b;margin-bottom:7px}
+.rtag{font-size:10px;padding:2px 7px;border-radius:3px;background:#1a1f2e;color:#64748b;margin-right:3px;display:inline-block;margin-bottom:2px;border:1px solid #2d3748}
+.eoc{background:#151a25;border-radius:8px;padding:9px 11px;margin-top:5px;border:1px solid #1e2433}
+.el{font-size:10px;color:#64748b;margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.er{display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap}
+.eql{font-size:11px;color:#64748b;min-width:62px}
+.ei{width:48px;height:26px;border:1px solid #2d3748;border-radius:6px;background:#1a1f2e;color:#e2e8f0;font-size:12px;text-align:center;font-family:inherit;padding:0 4px}
+.badge{padding:2px 9px;border-radius:12px;font-size:10px;font-weight:600;display:inline-block}
+.b-blue{background:#1e3a5f;color:#60a5fa}
+.b-green{background:#14532d;color:#4ade80}
+.b-amber{background:#451a03;color:#fb923c}
+.b-red{background:#450a0a;color:#f87171}
+.b-gray{background:#1a1f2e;color:#64748b}
+.ai-card{border:1px solid #2d3748;border-radius:10px;padding:14px;margin-bottom:12px;background:#1a1f2e}
+.aih{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.aii{width:26px;height:26px;border-radius:50%;background:#1e2a3a;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ain{font-size:13px;font-weight:600;color:#f1f5f9}
+.aib{font-size:12px;color:#94a3b8;line-height:1.7}
+.pm{background:#1a1f2e;border-radius:10px;padding:14px;margin-bottom:14px;border:1px solid #2d3748}
+.pmb{height:9px;background:#2d3748;border-radius:5px;overflow:hidden;margin:8px 0 5px}
+.pmf{height:100%;border-radius:5px}
+.pml{display:flex;justify-content:space-between;font-size:10px;color:#4b5563}
+.sday{border:1px solid #2d3748;border-radius:8px;padding:10px 13px;margin-bottom:7px;background:#1a1f2e}
+.sday.today{border-color:#3b82f6;background:#1e2a3a}
+.sday.weekend{border-color:#4b2e83;background:#1a1626}
+.sday.today.weekend{border-color:#7c3aed;background:#1e1a2e}
+.sdh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sdd{font-size:13px;font-weight:600;color:#e2e8f0}
+.sdt{font-size:12px;color:#94a3b8;margin-top:3px;display:flex;align-items:flex-start;gap:6px}
+.sdt-dot{width:6px;height:6px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.sdt-type{font-size:10px;padding:1px 6px;border-radius:3px;margin-left:4px;font-weight:600}
+.rzone{background:#1c1a0a;border-radius:10px;padding:12px 14px;margin-bottom:16px;border-left:3px solid #d97706}
+.rzt{font-size:12px;font-weight:600;color:#d97706;margin-bottom:3px}
+.rzb{font-size:11px;color:#92400e;line-height:1.5}
+.cw{position:relative;width:100%;margin-bottom:20px}
+.sec-label{font-size:11px;font-weight:600;color:#4b5563;letter-spacing:.05em;text-transform:uppercase;margin:18px 0 10px}
+.topic-order-card{background:#1a1f2e;border:1px solid #2d3748;border-radius:10px;padding:14px;margin-bottom:16px}
+.toc-title{font-size:12px;font-weight:600;color:#94a3b8;margin-bottom:10px}
+.toc-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #1e2433}
+.toc-row:last-child{border-bottom:none}
+.toc-num{width:20px;height:20px;border-radius:50%;background:#243044;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#64748b;flex-shrink:0}
+.toc-name{font-size:12px;color:#e2e8f0;flex:1}
+.toc-count{font-size:11px;color:#4b5563}
+.toc-bar{height:4px;background:#2d3748;border-radius:2px;overflow:hidden;width:60px}
+.toc-bar-fill{height:100%;border-radius:2px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>CFA Level 2 Tracker</h1>
+<div class="sub">Exam: 22 November 2026 &middot; Study phase ends 14 October &middot; Review phase: 15 Oct &ndash; 21 Nov</div>
+<div class="nav">
+  <button class="nb on" onclick="showPg('tracker',0)">&#128218; Tracker</button>
+  <button class="nb" onclick="showPg('schedule',1)">&#128197; Schedule</button>
+  <button class="nb" onclick="showPg('insights',2)">&#129504; AI Insights</button>
+  <button class="nb" onclick="showPg('dashboard',3)">&#128202; Dashboard</button>
+</div>
+
+<div id="pg-tracker" class="pg on">
+  <div class="qcard"><div class="qt" id="qt">Loading quote...</div><div class="qa" id="qa"></div></div>
+  <div class="sgrid" id="tstats"></div>
+  <div class="today-box" id="todaybox" style="display:none">
+    <div class="tl">Today's Study Target</div>
+    <div class="tt" id="todaytitle"></div>
+    <div class="ts" id="todaysub"></div>
+  </div>
+  <div class="frow">
+    <button class="fb on" onclick="setFilter('all',this)">All topics</button>
+    <button class="fb" onclick="setFilter('pending',this)">Pending</button>
+    <button class="fb" onclick="setFilter('done',this)">Completed</button>
+  </div>
+  <div id="topiclist"></div>
+</div>
+
+<div id="pg-schedule" class="pg">
+  <div class="sgrid" id="sstat"></div>
+  <div class="rzone">
+    <div class="rzt">&#128218; Review phase: 15 Oct &ndash; 21 Nov 2026</div>
+    <div class="rzb">All readings complete by 14 Oct. Final 38 days = mock exams, weak-area drilling, Ethics revision.</div>
+  </div>
+  <div class="topic-order-card">
+    <div class="toc-title">&#128221; Study order for this schedule</div>
+    <div id="toc-list"></div>
+  </div>
+  <div class="sec-label">Upcoming study days</div>
+  <div id="schlist"></div>
+</div>
+
+<div id="pg-insights" class="pg"><div id="insbox"></div></div>
+
+<div id="pg-dashboard" class="pg">
+  <div class="sec-label">Overall Progress</div>
+  <div class="sgrid" id="dstat"></div>
+  <div class="sec-label">Completion by Topic</div>
+  <div class="cw" style="height:240px"><canvas id="tc" role="img" aria-label="Topic completion"></canvas></div>
+  <div class="sec-label">EOC Score Trend</div>
+  <div class="cw" style="height:180px"><canvas id="ec" role="img" aria-label="EOC scores"></canvas></div>
+  <div class="sec-label">Study Habits</div>
+  <div id="habbox"></div>
+</div>
+</div>
+
+<script>
+var QUOTES = [
+  {t: "The stock market is a device to transfer money from the impatient to the patient.", a: "Warren Buffett"},
+  {t: "In investing, what is comfortable is rarely profitable.", a: "Robert Arnott"},
+  {t: "An investment in knowledge pays the best interest.", a: "Benjamin Franklin"},
+  {t: "Risk comes from not knowing what you are doing.", a: "Warren Buffett"},
+  {t: "Price is what you pay. Value is what you get.", a: "Warren Buffett"},
+  {t: "The intelligent investor is a realist who sells to optimists and buys from pessimists.", a: "Benjamin Graham"},
+  {t: "The four most dangerous words in investing are: this time it is different.", a: "Sir John Templeton"},
+  {t: "Know what you own, and know why you own it.", a: "Peter Lynch"},
+  {t: "Markets can remain irrational longer than you can remain solvent.", a: "John Maynard Keynes"},
+  {t: "The stock market is filled with individuals who know the price of everything but the value of nothing.", a: "Philip Fisher"},
+  {t: "Bull markets are born on pessimism, grow on skepticism, mature on optimism and die on euphoria.", a: "Sir John Templeton"},
+  {t: "Compound interest is the eighth wonder of the world. He who understands it, earns it.", a: "Attr. Albert Einstein"},
+  {t: "The best investment you can make is in yourself.", a: "Warren Buffett"},
+  {t: "A good analyst never stops learning. The market rewards those who remain students.", a: "CFA Institute"},
+  {t: "Time in the market beats timing the market.", a: "Ken Fisher"},
+  {t: "Do not save what is left after spending, but spend what is left after saving.", a: "Warren Buffett"},
+  {t: "Financial sophistication is not about being smarter. It is about asking better questions.", a: "CFA Institute"},
+  {t: "Investing without research is like playing poker and never looking at the cards.", a: "Peter Lynch"},
+  {t: "The goal of successful study is not to cram facts but to build judgment.", a: "CFA Institute"},
+  {t: "Wide diversification is only required when investors do not understand what they are doing.", a: "Warren Buffett"}
+];
+
+// TOPICS: used for tracker display (original order)
+var TOPICS = [
+  {id:"eth",name:"Ethics & Professional Standards",col:"b-red",color:"#f87171",readings:[
+    {id:"r1",t:"Code of Ethics and Standards of Professional Conduct",h:3,q:30},
+    {id:"r2",t:"Guidance for Standards I-VII",h:4,q:40},
+    {id:"r3",t:"Application of the Code and Standards",h:3,q:25},
+    {id:"r4",t:"Trade Allocation: Fair Dealing and Disclosure",h:2,q:15},
+    {id:"r5",t:"Changing Investment Objectives",h:1.5,q:10}
+  ]},
+  {id:"qm",name:"Quantitative Methods",col:"b-blue",color:"#60a5fa",readings:[
+    {id:"r6",t:"Multiple Regression and Underlying Assumptions",h:3,q:25},
+    {id:"r7",t:"Evaluating Regression Model Fit",h:3,q:25},
+    {id:"r8",t:"Model Misspecification",h:2.5,q:20},
+    {id:"r9",t:"Extensions of Multiple Regression",h:3,q:25},
+    {id:"r10",t:"Time-Series Analysis",h:4,q:35},
+    {id:"r11",t:"Machine Learning",h:3,q:25},
+    {id:"r12",t:"Big Data Projects",h:2,q:15}
+  ]},
+  {id:"eco",name:"Economics",col:"b-amber",color:"#fb923c",readings:[
+    {id:"r13",t:"Currency Exchange Rates: Understanding Equilibrium Value",h:3,q:25},
+    {id:"r14",t:"Economic Growth",h:3,q:25},
+    {id:"r15",t:"Economics of Regulation",h:2,q:15}
+  ]},
+  {id:"fsa",name:"Financial Statement Analysis",col:"b-blue",color:"#38bdf8",readings:[
+    {id:"r16",t:"Intercorporate Investments",h:3,q:25},
+    {id:"r17",t:"Employee Compensation: Post-Employment and Share-Based",h:3,q:25},
+    {id:"r18",t:"Multinational Operations",h:3,q:20},
+    {id:"r19",t:"Analysis of Financial Institutions",h:2.5,q:20},
+    {id:"r20",t:"Evaluating Quality of Financial Reports",h:3,q:25},
+    {id:"r21",t:"Integration of Financial Statement Analysis Techniques",h:3,q:20}
+  ]},
+  {id:"corp",name:"Corporate Issuers",col:"b-green",color:"#4ade80",readings:[
+    {id:"r22",t:"Analysis of Dividends and Share Repurchases",h:3,q:25},
+    {id:"r23",t:"ESG Considerations in Investment Analysis",h:2,q:15},
+    {id:"r24",t:"Capital Budgeting",h:2.5,q:20},
+    {id:"r25",t:"Capital Structure",h:2.5,q:20}
+  ]},
+  {id:"eq",name:"Equity Valuation",col:"b-blue",color:"#818cf8",readings:[
+    {id:"r26",t:"Equity Valuation: Applications and Processes",h:2,q:15},
+    {id:"r27",t:"Discounted Dividend Valuation",h:3,q:25},
+    {id:"r28",t:"Free Cash Flow Valuation",h:4,q:35,preDone:true,preEoc:true,preC:28,preT:35},
+    {id:"r29",t:"Market-Based Valuation: Price and Enterprise Value Multiples",h:4,q:35,preDone:true,preEoc:true,preC:30,preT:35},
+    {id:"r30",t:"Residual Income Valuation",h:3,q:25},
+    {id:"r31",t:"Private Company Valuation",h:3,q:25}
+  ]},
+  {id:"fi",name:"Fixed Income",col:"b-amber",color:"#fbbf24",readings:[
+    {id:"r32",t:"The Term Structure and Interest Rate Dynamics",h:3,q:25},
+    {id:"r33",t:"The Arbitrage-Free Valuation Framework",h:3,q:25},
+    {id:"r34",t:"Valuation and Analysis of Bonds with Embedded Options",h:4,q:30},
+    {id:"r35",t:"Credit Analysis Models",h:3,q:25},
+    {id:"r36",t:"Credit Default Swaps",h:2.5,q:20}
+  ]},
+  {id:"der",name:"Derivatives",col:"b-red",color:"#fb7185",readings:[
+    {id:"r37",t:"Pricing and Valuation of Forward Commitments",h:3,q:25},
+    {id:"r38",t:"Valuation of Contingent Claims",h:4,q:30}
+  ]},
+  {id:"alt",name:"Alternative Investments",col:"b-green",color:"#34d399",readings:[
+    {id:"r39",t:"Overview of Types of Real Estate Investment",h:2,q:15},
+    {id:"r40",t:"Investments in Real Estate through Publicly Traded Securities",h:2.5,q:20},
+    {id:"r41",t:"Private Equity Investments",h:2.5,q:20},
+    {id:"r42",t:"Introduction to Commodities and Commodity Derivatives",h:2,q:15}
+  ]},
+  {id:"pm",name:"Portfolio Management",col:"b-blue",color:"#a78bfa",readings:[
+    {id:"r43",t:"Exchange-Traded Funds: Mechanics and Applications",h:2,q:15},
+    {id:"r44",t:"Using Multifactor Models",h:3,q:25},
+    {id:"r45",t:"Measuring and Managing Market Risk",h:3,q:25},
+    {id:"r46",t:"Backtesting and Simulation",h:2,q:15},
+    {id:"r47",t:"Economics and Investment Markets",h:3,q:25},
+    {id:"r48",t:"Analysis of Active Portfolio Management",h:3,q:25},
+    {id:"r49",t:"Trading Costs and Electronic Markets",h:2,q:15}
+  ]}
+];
+
+// SCHEDULE ORDER: custom order as requested
+// Equity (remaining: r30 Residual Income, r31 Private Company) -> Fixed Income -> FSA -> Derivatives -> PM -> Quant -> Alt -> Corporate -> Economics -> Ethics
+var SCHED_ORDER = ["eq","fi","fsa","der","pm","qm","alt","corp","eco","eth"];
+
+var START = new Date("2026-06-13");
+var REVIEW = new Date("2026-10-15");
+var EXAM = new Date("2026-11-22");
+var TODAY = new Date(); TODAY.setHours(0,0,0,0);
+var S = {rdgs:{}, logs:[]};
+var curFilter = "all";
+var tchart = null, echart = null;
+
+function load() {
+  try {
+    var r = localStorage.getItem("cfa2_v5");
+    if (r) S = JSON.parse(r);
+    if (!S.logs) S.logs = [];
+    if (!S.rdgs) S.rdgs = {};
+  } catch(e) {}
+  TOPICS.forEach(function(tp) {
+    tp.readings.forEach(function(r) {
+      if (r.preDone && !S.rdgs[r.id]) {
+        S.rdgs[r.id] = {done:true, eoc:r.preEoc||false, c:r.preC||0, tot:r.preT||r.q};
+      }
+    });
+  });
+  save();
+  renderAll();
+}
+
+function save() {
+  try { localStorage.setItem("cfa2_v5", JSON.stringify(S)); } catch(e) {}
+}
+
+function days(a, b) { return Math.round((b - a) / 864e5); }
+function isWE(d) { return d.getDay() === 5 || d.getDay() === 6; }
+function hrs(d) { return isWE(d) ? 5 : 2; }
+function fmt(d) { return d.toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"}); }
+function getRd(id) { return S.rdgs[id] || {done:false, eoc:false, c:0, tot:0}; }
+function isDone(id) { return !!(S.rdgs[id] && S.rdgs[id].done); }
+
+function getTopicById(id) {
+  for (var i=0; i<TOPICS.length; i++) { if (TOPICS[i].id === id) return TOPICS[i]; }
+  return null;
+}
+
+function allDone() {
+  return TOPICS.reduce(function(s,t) {
+    return s + t.readings.filter(function(r){return isDone(r.id);}).length;
+  }, 0);
+}
+function allEoc() {
+  return TOPICS.reduce(function(s,t) {
+    return s + t.readings.filter(function(r){return getRd(r.id).eoc;}).length;
+  }, 0);
+}
+function doneHrs() {
+  var h = 0;
+  TOPICS.forEach(function(t) {
+    t.readings.forEach(function(r) { if(isDone(r.id)) h += r.h; });
+  });
+  return h;
+}
+function totalR() {
+  return TOPICS.reduce(function(s,t){ return s + t.readings.length; }, 0);
+}
+function totalH() {
+  return TOPICS.reduce(function(s,t){
+    return s + t.readings.reduce(function(a,r){return a+r.h;},0);
+  }, 0);
+}
+function avgEoc() {
+  var tot = 0, n = 0;
+  TOPICS.forEach(function(t) {
+    t.readings.forEach(function(r) {
+      var s = getRd(r.id);
+      if (s.eoc && s.tot > 0) { tot += s.c / s.tot * 100; n++; }
+    });
+  });
+  return n > 0 ? Math.round(tot / n) : 0;
+}
+
+function toggleDone(id) {
+  if (!S.rdgs[id]) S.rdgs[id] = {done:false, eoc:false, c:0, tot:0};
+  S.rdgs[id].done = !S.rdgs[id].done;
+  var today = new Date().toISOString().split("T")[0];
+  if (S.rdgs[id].done && S.logs.indexOf(today) === -1) S.logs.push(today);
+  save(); renderAll();
+}
+function toggleEoc(id) {
+  if (!S.rdgs[id]) S.rdgs[id] = {done:false, eoc:false, c:0, tot:0};
+  S.rdgs[id].eoc = !S.rdgs[id].eoc;
+  save(); renderAll();
+}
+function setScore(id, c, tot) {
+  if (!S.rdgs[id]) S.rdgs[id] = {done:false, eoc:false, c:0, tot:0};
+  S.rdgs[id].c = parseInt(c) || 0;
+  S.rdgs[id].tot = parseInt(tot) || 0;
+  save(); renderAll();
+}
+
+function getQ() {
+  var h = Math.floor(Date.now() / 43200000);
+  return QUOTES[h % QUOTES.length];
+}
+
+// Build schedule using SCHED_ORDER
+function buildSched() {
+  var pending = [];
+  SCHED_ORDER.forEach(function(tid) {
+    var topic = getTopicById(tid);
+    if (!topic) return;
+    topic.readings.forEach(function(r) {
+      if (!isDone(r.id)) {
+        pending.push({id:r.id, t:r.t, h:r.h, q:r.q, tn:topic.name, tid:tid, color:topic.color, col:topic.col});
+      }
+    });
+  });
+
+  var sched = [];
+  var d = new Date(Math.max(TODAY.getTime(), START.getTime()));
+  var bank = 0, ri = 0;
+  while (d < REVIEW && ri < pending.length) {
+    var h = hrs(d);
+    bank += h;
+    var day = {date: new Date(d), h: h, tasks: [], weekend: isWE(d)};
+    while (bank >= 0.5 && ri < pending.length) {
+      var r = pending[ri];
+      if (bank >= r.h) {
+        day.tasks.push({t:r.t, h:r.h, tn:r.tn, tid:r.tid, color:r.color, col:r.col, pt:"full"});
+        bank -= r.h; ri++;
+      } else {
+        day.tasks.push({t:r.t, h:r.h, tn:r.tn, tid:r.tid, color:r.color, col:r.col, pt:"partial", ph:bank.toFixed(1)});
+        bank = 0;
+      }
+    }
+    if (day.tasks.length) sched.push(day);
+    d = new Date(d); d.setDate(d.getDate() + 1);
+  }
+  return sched;
+}
+
+function calcPass() {
+  var done = allDone(), tot = totalR();
+  var pct = done / tot;
+  var sc = avgEoc();
+  var dl = days(TODAY, REVIEW);
+  var studied = Math.max(1, days(START, TODAY));
+  var pace = done / studied;
+  var needed = (tot - done) / Math.max(pace, 0.01);
+  var onTrack = needed <= dl;
+  var prob = 35 + pct * 40;
+  if (sc >= 70) prob += 10;
+  else if (sc >= 60) prob += 5;
+  else if (sc > 0) prob -= 5;
+  if (onTrack) prob += 5;
+  return {prob: Math.min(95, Math.round(prob)), onTrack: onTrack, pace: Math.round(pace*10)/10, needed: Math.round(needed), sc: sc};
+}
+
+function renderAll() {
+  renderQ(); renderTStats(); renderToday(); renderTopics();
+  renderSchedPage(); renderIns(); renderDash();
+}
+
+function renderQ() {
+  var q = getQ();
+  document.getElementById("qt").textContent = "\u201c" + q.t + "\u201d";
+  document.getElementById("qa").textContent = "\u2014 " + q.a;
+}
+
+function renderTStats() {
+  var done = allDone(), tot = totalR(), eoc = allEoc();
+  var dl = Math.max(0, days(TODAY, REVIEW));
+  document.getElementById("tstats").innerHTML =
+    "<div class='sc'><div class='sl'>Readings done</div><div class='sv' style='color:#60a5fa'>" + done + "/" + tot + "</div><div class='ss'>" + Math.round(done/tot*100) + "% complete</div></div>" +
+    "<div class='sc'><div class='sl'>EOC sets done</div><div class='sv' style='color:#4ade80'>" + eoc + "/" + tot + "</div><div class='ss'>" + (avgEoc()>0 ? avgEoc()+"% avg" : "No scores yet") + "</div></div>" +
+    "<div class='sc'><div class='sl'>Days to review</div><div class='sv' style='color:" + (dl<20?"#f87171":"#fb923c") + "'>" + dl + "</div><div class='ss'>Review: 15 Oct</div></div>" +
+    "<div class='sc'><div class='sl'>Hours studied</div><div class='sv'>" + Math.round(doneHrs()) + "</div><div class='ss'>of ~" + Math.round(totalH()) + "h total</div></div>";
+}
+
+function renderToday() {
+  var sched = buildSched();
+  var ts = TODAY.toDateString();
+  var e = null;
+  for (var i = 0; i < sched.length; i++) { if (sched[i].date.toDateString() === ts) { e = sched[i]; break; } }
+  var box = document.getElementById("todaybox");
+  if (e && e.tasks.length) {
+    box.style.display = "block";
+    document.getElementById("todaytitle").textContent = e.tasks[0].t;
+    document.getElementById("todaysub").textContent = e.h + "h session \u00b7 " + e.tasks[0].tn;
+  } else {
+    box.style.display = "none";
+  }
+}
+
+function setFilter(f, btn) {
+  curFilter = f;
+  var btns = document.querySelectorAll(".fb");
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove("on");
+  btn.classList.add("on");
+  renderTopics();
+}
+
+function renderTopics() {
+  var el = document.getElementById("topiclist");
+  el.innerHTML = "";
+  TOPICS.forEach(function(t) {
+    var vis = t.readings.filter(function(r) {
+      if (curFilter === "done") return isDone(r.id);
+      if (curFilter === "pending") return !isDone(r.id);
+      return true;
+    });
+    if (!vis.length) return;
+    var dc = t.readings.filter(function(r){return isDone(r.id);}).length;
+    var pct = Math.round(dc / t.readings.length * 100);
+    var g = document.createElement("div"); g.className = "tg";
+    var html = "<div class='tgh' onclick=\"tog('gb-" + t.id + "','gc-" + t.id + "')\">" +
+      "<div class='tghl'><span class='badge " + t.col + "'>" + t.name + "</span><span style='font-size:11px;color:#64748b'>" + dc + "/" + t.readings.length + "</span></div>" +
+      "<div style='display:flex;align-items:center;gap:8px'><div class='pbw'><div class='pb' style='width:" + pct + "%'></div></div>" +
+      "<span id='gc-" + t.id + "' style='font-size:11px;color:#4b5563'>&#9660;</span></div></div>" +
+      "<div id='gb-" + t.id + "'>";
+    vis.forEach(function(r){ html += rdHtml(r); });
+    html += "</div>";
+    g.innerHTML = html;
+    el.appendChild(g);
+  });
+}
+
+function rdHtml(r) {
+  var s = getRd(r.id);
+  var sc = s.tot > 0 ? Math.round(s.c / s.tot * 100) : null;
+  var scCol = sc === null ? "" : sc >= 70 ? "color:#4ade80" : sc >= 60 ? "color:#fb923c" : "color:#f87171";
+  var html = "<div class='ri'>" +
+    "<div class='ck " + (s.done?"on":"") + "' onclick=\"toggleDone('" + r.id + "')\">" + (s.done?"&#10003;":"") + "</div>" +
+    "<div class='rb'>" +
+    "<div class='rn' style='" + (s.done?"text-decoration:line-through;opacity:.4":"") + "'>" + r.t + "</div>" +
+    "<div class='rm'>" +
+    "<span class='rtag'>&#9201; " + r.h + "h</span>" +
+    "<span class='rtag'>&#10067; " + r.q + " EOC Qs</span>" +
+    (s.done ? "<span class='rtag' style='background:#14532d;color:#4ade80;border-color:#166534'>&#10003; Read</span>" : "") +
+    (s.eoc ? "<span class='rtag' style='background:#14532d;color:#4ade80;border-color:#166534'>&#10003; EOC done</span>" : "") +
+    (sc !== null ? "<span class='rtag' style='" + scCol + "'>" + sc + "% score</span>" : "") +
+    "</div>" +
+    "<div class='eoc'><div class='el'>EOC Tracker</div>" +
+    "<div class='er'><span class='eql'>Completed?</span>" +
+    "<div class='ck " + (s.eoc?"on":"") + "' onclick=\"toggleEoc('" + r.id + "')\" style='width:18px;height:18px;font-size:10px'>" + (s.eoc?"&#10003;":"") + "</div></div>" +
+    "<div class='er'><span class='eql'>Correct</span>" +
+    "<input class='ei' type='number' min='0' max='" + (r.q+5) + "' value='" + (s.c||"") + "' placeholder='0' onchange=\"setScore('" + r.id + "',this.value,document.getElementById('et-" + r.id + "').value)\">" +
+    "<span style='font-size:11px;color:#4b5563'>/</span>" +
+    "<input class='ei' id='et-" + r.id + "' type='number' min='1' value='" + (s.tot||r.q) + "' onchange=\"setScore('" + r.id + "',this.previousElementSibling.previousElementSibling.value,this.value)\">" +
+    (sc !== null ? "<span style='font-size:12px;font-weight:600;" + scCol + "'>" + sc + "%</span>" : "") +
+    "</div></div></div></div>";
+  return html;
+}
+
+function tog(bid, cid) {
+  var b = document.getElementById(bid);
+  var c = document.getElementById(cid);
+  if (b.style.display === "none") { b.style.display = ""; c.innerHTML = "&#9660;"; }
+  else { b.style.display = "none"; c.innerHTML = "&#9654;"; }
+}
+
+function renderSchedPage() {
+  var done = allDone(), tot = totalR();
+  document.getElementById("sstat").innerHTML =
+    "<div class='sc'><div class='sl'>Days to review</div><div class='sv'>" + Math.max(0,days(TODAY,REVIEW)) + "</div><div class='ss'>Ends 14 Oct</div></div>" +
+    "<div class='sc'><div class='sl'>Review days</div><div class='sv'>" + days(REVIEW,EXAM) + "</div><div class='ss'>15 Oct &ndash; 21 Nov</div></div>" +
+    "<div class='sc'><div class='sl'>Readings left</div><div class='sv'>" + (tot-done) + "</div><div class='ss'>" + done + " completed</div></div>" +
+    "<div class='sc'><div class='sl'>Exam in</div><div class='sv'>" + days(TODAY,EXAM) + "</div><div class='ss'>22 Nov 2026</div></div>";
+
+  // Render topic order card
+  var tocEl = document.getElementById("toc-list");
+  tocEl.innerHTML = "";
+  SCHED_ORDER.forEach(function(tid, idx) {
+    var topic = getTopicById(tid);
+    if (!topic) return;
+    var dc = topic.readings.filter(function(r){return isDone(r.id);}).length;
+    var tot2 = topic.readings.length;
+    var pct = Math.round(dc/tot2*100);
+    var row = "<div class='toc-row'>" +
+      "<div class='toc-num'>" + (idx+1) + "</div>" +
+      "<div style='width:8px;height:8px;border-radius:50%;background:" + topic.color + ";flex-shrink:0'></div>" +
+      "<div class='toc-name'>" + topic.name + "</div>" +
+      "<div class='toc-bar'><div class='toc-bar-fill' style='width:" + pct + "%;background:" + topic.color + "'></div></div>" +
+      "<div class='toc-count'>" + dc + "/" + tot2 + "</div>" +
+      "</div>";
+    tocEl.innerHTML += row;
+  });
+
+  // Render schedule days
+  var sched = buildSched();
+  var el = document.getElementById("schlist"); el.innerHTML = "";
+  var up = sched.filter(function(d){ return d.date >= TODAY; }).slice(0, 35);
+  if (!up.length) {
+    el.innerHTML = "<div style='text-align:center;padding:28px;color:#4b5563'>All readings done &mdash; you are in review phase!</div>";
+    return;
+  }
+
+  up.forEach(function(day) {
+    var isT = day.date.toDateString() === TODAY.toDateString();
+    var cls = "sday" + (isT?" today":"") + (day.weekend?" weekend":"");
+    var div = document.createElement("div"); div.className = cls;
+
+    var wkBadgeStyle = day.weekend
+      ? "background:#2d1657;color:#c4b5fd;border:1px solid #4c1d95"
+      : "background:#1e2433;color:#64748b;border:1px solid #2d3748";
+
+    var html = "<div class='sdh'>" +
+      "<div style='display:flex;align-items:center;gap:8px'>" +
+      (isT ? "<span style='font-size:10px;background:#1e3a5f;color:#60a5fa;padding:2px 7px;border-radius:4px;font-weight:600'>TODAY</span>" : "") +
+      "<span class='sdd'" + (isT?" style='color:#60a5fa'":"") + ">" + fmt(day.date) + "</span>" +
+      "</div>" +
+      "<span style='padding:2px 9px;border-radius:12px;font-size:10px;font-weight:600;" + wkBadgeStyle + "'>" + day.h + "h " + (day.weekend?"weekend":"weekday") + "</span>" +
+      "</div>";
+
+    day.tasks.forEach(function(tk, ti) {
+      var isEoc = tk.pt === "eoc";
+      var dotColor = tk.color || "#60a5fa";
+      var partial = tk.pt === "partial" ? " <span style='font-size:10px;color:#4b5563'>(" + tk.ph + "h portion)</span>" : "";
+      html += "<div class='sdt'>" +
+        "<div class='sdt-dot' style='background:" + dotColor + "'></div>" +
+        "<div><span style='color:#e2e8f0;font-weight:500'>" + tk.t + "</span>" + partial +
+        "<span class='badge " + tk.col + "' style='margin-left:6px;font-size:9px'>" + tk.tn + "</span>" +
+        "</div></div>";
+    });
+
+    div.innerHTML = html;
+    el.appendChild(div);
+  });
+}
+
+function renderIns() {
+  var p = calcPass();
+  var done = allDone(), tot = totalR();
+  var dl = Math.max(0, days(TODAY, REVIEW));
+  var needR = tot - done;
+  var dailyN = dl > 0 ? (needR/dl).toFixed(1) : 0;
+  var pc = p.prob >= 70 ? "#4ade80" : p.prob >= 55 ? "#fb923c" : "#f87171";
+  var paceMsg = done <= 2
+    ? "You have <strong style='color:#e2e8f0'>" + needR + " readings</strong> remaining before 14 October (" + dl + " days). You need <strong style='color:#e2e8f0'>" + dailyN + " readings/day</strong>. Starting with Equity Residual Income today as scheduled. Then Private Company Valuation, followed by Fixed Income."
+    : "Completed <strong style='color:#e2e8f0'>" + done + "/" + tot + "</strong> at <strong style='color:#e2e8f0'>" + p.pace + " readings/day</strong>. At this pace, done in ~" + p.needed + " days. " + (p.onTrack ? "On track." : "Behind pace &mdash; accelerate now.");
+  var eocMsg = p.sc === 0
+    ? "No EOC scores yet. Start logging immediately. EOC scores are your clearest signal of exam readiness. Aim for 70%+ across every reading."
+    : p.sc >= 70 ? "Strong " + p.sc + "% average. Keep it. Focus on Ethics and Quant EOCs."
+    : p.sc >= 60 ? p.sc + "% is borderline. Push above 70% before moving forward. Re-work wrong answers."
+    : p.sc + "% is below threshold. Slow down. Understand why you are missing questions before moving on.";
+
+  document.getElementById("insbox").innerHTML =
+    "<div class='sgrid'>" +
+    "<div class='sc'><div class='sl'>Pass probability</div><div class='sv' style='color:" + pc + "'>" + p.prob + "%</div><div class='ss'>" + (p.prob>=70?"On track":"Needs work") + "</div></div>" +
+    "<div class='sc'><div class='sl'>Avg EOC score</div><div class='sv'>" + (p.sc>0?p.sc+"%":"--") + "</div><div class='ss'>Target: 70%+</div></div>" +
+    "<div class='sc'><div class='sl'>Daily target</div><div class='sv'>" + dailyN + "</div><div class='ss'>readings/day needed</div></div>" +
+    "<div class='sc'><div class='sl'>Exam in</div><div class='sv'>" + days(TODAY,EXAM) + "</div><div class='ss'>days (22 Nov)</div></div>" +
+    "</div>" +
+    "<div class='pm'><div style='font-size:12px;color:#64748b'>Pass probability based on pace and EOC scores</div>" +
+    "<div class='pmb'><div class='pmf' style='width:" + p.prob + "%;background:" + pc + "'></div></div>" +
+    "<div class='pml'><span>0%</span><span style='color:#d97706'>~65% pass threshold</span><span>100%</span></div></div>" +
+    "<div class='ai-card'><div class='aih'><div class='aii'>&#128202;</div><div class='ain'>Pace analysis</div></div><div class='aib'>" + paceMsg + "</div></div>" +
+    "<div class='ai-card'><div class='aih'><div class='aii'>&#127919;</div><div class='ain'>EOC performance</div></div><div class='aib'>" + eocMsg + "</div></div>" +
+    "<div class='ai-card'><div class='aih'><div class='aii'>&#9889;</div><div class='ain'>Your study order</div></div><div class='aib'>" +
+    "<strong style='color:#e2e8f0'>Today:</strong> Equity Residual Income &rarr; Private Company Valuation<br>" +
+    "<strong style='color:#e2e8f0'>Then:</strong> Fixed Income &rarr; FSA &rarr; Derivatives &rarr; Portfolio Mgmt &rarr; Quant &rarr; Alt Investments &rarr; Corporate &rarr; Economics &rarr; Ethics<br><br>" +
+    "<strong style='color:#e2e8f0'>Review phase rule:</strong> No new first-reads after 14 Oct. If behind, prioritise Fixed Income, Ethics, FSA." +
+    "</div></div>";
+}
+
+function renderDash() {
+  var done = allDone(), tot = totalR();
+  var streak = calcStreak();
+  var cons = calcCons();
+  document.getElementById("dstat").innerHTML =
+    "<div class='sc'><div class='sl'>Overall</div><div class='sv'>" + Math.round(done/tot*100) + "%</div><div class='ss'>" + done + " of " + tot + "</div></div>" +
+    "<div class='sc'><div class='sl'>Streak</div><div class='sv'>" + streak + "d</div><div class='ss'>consecutive days</div></div>" +
+    "<div class='sc'><div class='sl'>EOC avg</div><div class='sv'>" + (avgEoc()>0?avgEoc()+"%":"--") + "</div><div class='ss'>across scored sets</div></div>" +
+    "<div class='sc'><div class='sl'>Hours logged</div><div class='sv'>" + Math.round(doneHrs()) + "h</div><div class='ss'>of ~" + Math.round(totalH()) + "h</div></div>";
+  renderTC(); renderEC();
+  var pc = cons>=70?"#4ade80":cons>=50?"#60a5fa":cons>=30?"#fb923c":"#f87171";
+  var adv = cons>=70 ? "Excellent consistency. Keep protecting your study time." :
+    cons>=50 ? "Decent but room to improve. Even 30 min on heavy days beats zero." :
+    cons>=30 ? "Inconsistent. Block calendar time now and treat it like a meeting you cannot cancel." :
+    "Very low consistency. Restructure your day today.";
+  document.getElementById("habbox").innerHTML =
+    "<div class='pm'><div style='font-size:12px;color:#64748b'>Study consistency: " + cons + "% active days in last 30</div>" +
+    "<div class='pmb'><div class='pmf' style='width:" + cons + "%;background:" + pc + "'></div></div>" +
+    "<div class='pml'><span>0%</span><span>Target: 70%+</span><span>100%</span></div></div>" +
+    "<div class='ai-card'><div class='aih'><div class='aii'>&#128200;</div><div class='ain'>Habit analysis</div></div><div class='aib'>" + adv + "<br><br>" +
+    (streak>3 ? "<strong style='color:#e2e8f0'>" + streak + "-day streak</strong> &mdash; protect it." : streak>0 ? streak+"-day streak. Build on it." : "No active streak. Start one right now.") + "</div></div>" +
+    "<div class='ai-card'><div class='aih'><div class='aii'>&#128296;</div><div class='ain'>Weekend strategy</div></div><div class='aib'>" +
+    "<strong style='color:#e2e8f0'>Saturday (5h):</strong> Hardest topic &mdash; Fixed Income, Derivatives, or Quant.<br>" +
+    "<strong style='color:#e2e8f0'>Sunday (5h):</strong> Review the week EOC questions + next topic preview.<br>" +
+    "<strong style='color:#e2e8f0'>Weekdays (2h):</strong> One reading + quick EOC review. Single topic, no context-switching." +
+    "</div></div>";
+}
+
+function calcStreak() {
+  if (!S.logs || !S.logs.length) return 0;
+  var sorted = S.logs.filter(function(v,i,a){return a.indexOf(v)===i;}).sort().reverse();
+  var streak = 0;
+  var check = new Date(TODAY);
+  for (var i = 0; i < sorted.length; i++) {
+    if (sorted[i] === check.toISOString().split("T")[0]) {
+      streak++; check.setDate(check.getDate()-1);
+    } else break;
+  }
+  return streak;
+}
+
+function calcCons() {
+  if (!S.logs || !S.logs.length) return 0;
+  var ds = S.logs.filter(function(v,i,a){return a.indexOf(v)===i;}).length;
+  var td = Math.max(1, days(START, TODAY) + 1);
+  return Math.round(ds / Math.min(td, 30) * 100);
+}
+
+function renderTC() {
+  var labels = TOPICS.map(function(t){ return t.name.split(" ").slice(0,2).join(" "); });
+  var data = TOPICS.map(function(t){
+    return Math.round(t.readings.filter(function(r){return isDone(r.id);}).length / t.readings.length * 100);
+  });
+  var colors = TOPICS.map(function(t){ return t.color; });
+  var ctx = document.getElementById("tc").getContext("2d");
+  if (tchart) tchart.destroy();
+  tchart = new Chart(ctx, {type:"bar", data:{labels:labels, datasets:[{label:"% done", data:data,
+    backgroundColor:colors.map(function(c,i){ return data[i]===0?"#2d3748":c+"99"; }),
+    borderColor:colors.map(function(c,i){ return data[i]===0?"#374151":c; }),
+    borderWidth:1, borderRadius:4}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{beginAtZero:true,max:100,ticks:{callback:function(v){return v+"%";},font:{size:10},color:"#4b5563"},grid:{color:"#1e2433"},border:{color:"#2d3748"}},
+        x:{ticks:{font:{size:9},maxRotation:45,color:"#4b5563"},grid:{display:false},border:{color:"#2d3748"}}
+      }}});
+}
+
+function renderEC() {
+  var scores = [], labels = [];
+  TOPICS.forEach(function(t){
+    t.readings.forEach(function(r){
+      var s = getRd(r.id);
+      if (s.eoc && s.tot > 0) {
+        scores.push(Math.round(s.c/s.tot*100));
+        labels.push(r.t.split(" ").slice(0,3).join(" "));
+      }
+    });
+  });
+  var ctx = document.getElementById("ec").getContext("2d");
+  if (echart) echart.destroy();
+  if (!scores.length) {
+    ctx.fillStyle = "#4b5563"; ctx.font = "13px system-ui"; ctx.textAlign = "center";
+    ctx.fillText("No EOC scores yet.", ctx.canvas.offsetWidth/2||300, 80);
+    return;
+  }
+  echart = new Chart(ctx, {type:"line", data:{labels:labels, datasets:[
+    {label:"EOC %", data:scores, borderColor:"#818cf8", backgroundColor:"rgba(129,140,248,.1)",
+      pointBackgroundColor:scores.map(function(s){return s>=70?"#4ade80":s>=60?"#fb923c":"#f87171";}),
+      pointRadius:5, tension:.3, fill:true},
+    {label:"Target 70%", data:scores.map(function(){return 70;}), borderColor:"rgba(248,113,113,.3)", borderDash:[4,4], pointRadius:0, fill:false}
+  ]}, options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      y:{min:0,max:100,ticks:{callback:function(v){return v+"%";},font:{size:10},color:"#4b5563"},grid:{color:"#1e2433"},border:{color:"#2d3748"}},
+      x:{ticks:{font:{size:9},maxRotation:45,autoSkip:true,color:"#4b5563"},grid:{display:false},border:{color:"#2d3748"}}
+    }}});
+}
+
+function showPg(id, idx) {
+  var pgs = document.querySelectorAll(".pg");
+  for (var i=0;i<pgs.length;i++) pgs[i].classList.remove("on");
+  var nbs = document.querySelectorAll(".nb");
+  for (var i=0;i<nbs.length;i++) nbs[i].classList.remove("on");
+  document.getElementById("pg-"+id).classList.add("on");
+  nbs[idx].classList.add("on");
+  if (id === "dashboard") { setTimeout(function(){ renderTC(); renderEC(); }, 80); }
+}
+
+load();
+setInterval(renderQ, 43200000);
+</script>
+</body>
+</html>
